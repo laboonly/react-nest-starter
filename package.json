@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.13.1",
   "scripts": {
+    "chat:tools-test": "pnpm --filter @starter/api exec ts-node src/project-code-tools.test.ts",
     "dev": "concurrently \"pnpm --filter @starter/api dev\" \"pnpm --filter @starter/web dev\"",
     "dev:web": "pnpm --filter @starter/web dev",
     "dev:api": "pnpm --filter @starter/api dev",

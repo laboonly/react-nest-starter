@@ -6,6 +6,7 @@ import { ZodValidationPipe } from './common/pipes/zod-validation.pipe';
 import { ChatService, ModelMessage } from './chat.service';
 import { ChatRetrievalService, knowledgePrompt } from './knowledge/chat-retrieval.service';
 import { chatSchema } from './chat.schema';
+import { ProjectCodeTools } from './project-code-tools';
 
 const echoSchema = z.object({
   message: z.string().trim().min(1).max(200),
@@ -73,7 +74,11 @@ export class AppController {
         response.write(`data: ${JSON.stringify({ type: 'sources', ...result })}\n\n`);
         modelMessages.unshift({ role: 'system', content: knowledgePrompt(result) });
       }
-      for await (const content of this.chatService.stream(config, modelMessages, controller.signal)) {
+      for await (const content of this.chatService.stream(config, modelMessages, controller.signal,
+        body.codeTools ? new ProjectCodeTools() : undefined,
+        (name, status) => {
+          if (!response.destroyed) response.write(`data: ${JSON.stringify({ type: 'tool', name, status })}\n\n`);
+        })) {
         if (response.destroyed) break;
         response.write(`data: ${JSON.stringify({ type: 'token', content })}\n\n`);
       }

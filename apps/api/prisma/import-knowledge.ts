@@ -7,6 +7,10 @@ import { resolve } from 'node:path';
 const prisma = new PrismaClient();
 const root = resolve(__dirname, '../../..');
 const sources = [
+  { key: 'chat-code-tools-troubleshooting', file: 'docs/knowledge/AI聊天代码工具问题与修复记录.md',
+    title: 'AI 聊天代码工具：问题与修复记录', category: '实战记录',
+    tags: ['Tool Calling', '多模态', '问题复盘', 'Agent'],
+    evidence: '当前学习项目中由 Codex 辅助完成的排查与测试记录；区分已确认原因、补强措施与待办，不代表历史工作贡献。' },
   { key: 'codemirror-review', file: 'docs/knowledge/CodeMirror协同编辑与AI诊断复习-2026-11-05.md',
     title: 'CodeMirror 协同编辑与 AI 诊断', category: '项目经验',
     tags: ['Clacky AI', 'CodeMirror', 'LSP'], evidence: '历史源码阅读笔记；代码能力不等于个人贡献，未核实部分以原文说明为准。' },

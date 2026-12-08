@@ -13,6 +13,7 @@ export const image = z.object({
   }, '图片必须是有效的 JPEG、PNG 或 WebP，且不超过 512KB'),
 });
 export const chatSchema = z.object({
+  codeTools: z.boolean().default(true),
   knowledge: z.boolean().default(true),
   message: z.string().trim().max(8000),
   images: z.array(image).max(2).default([]),
