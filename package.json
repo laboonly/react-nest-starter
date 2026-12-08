@@ -10,7 +10,19 @@
     "typecheck": "pnpm --filter @starter/api typecheck && pnpm --filter @starter/web typecheck",
     "prisma:generate": "pnpm --filter @starter/api prisma:generate",
     "db:up": "docker compose up -d mysql",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @starter/api exec prisma migrate deploy",
+    "knowledge:verify": "pnpm --filter @starter/api exec ts-node prisma/verify-knowledge.ts",
+    "knowledge:prepare": "pnpm --filter @starter/api exec ts-node prisma/embedding-cli.ts prepare",
+    "knowledge:embedding-status": "pnpm --filter @starter/api exec ts-node prisma/embedding-cli.ts status",
+    "knowledge:embed": "pnpm --filter @starter/api exec ts-node prisma/embedding-cli.ts index",
+    "knowledge:compare": "pnpm --filter @starter/api exec ts-node prisma/embedding-cli.ts compare",
+    "knowledge:embedding-test": "pnpm --filter @starter/api exec ts-node prisma/verify-embedding.ts",
+    "embedding:download": "apps/embedding/.venv/bin/python apps/embedding/download.py",
+    "embedding:serve": "apps/embedding/.venv/bin/uvicorn server:app --app-dir apps/embedding --host 127.0.0.1 --port 8001",
+    "knowledge:vector-index": "pnpm --filter @starter/api exec ts-node prisma/chat-vector-cli.ts",
+    "knowledge:vector-test": "pnpm --filter @starter/api exec ts-node prisma/verify-chat-vector.ts",
+    "knowledge:vector-verify": "pnpm --filter @starter/api exec ts-node prisma/verify-bge-live.ts"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

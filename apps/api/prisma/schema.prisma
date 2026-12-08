@@ -6,3 +6,110 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
+model ChatSession {
+  id        String @id @db.VarChar(36)
+  title     String @db.VarChar(100)
+  version   Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  ChatRecord[]
+}
+
+model ChatRecord {
+  id        String @id @db.VarChar(36)
+  sessionId String @db.VarChar(36)
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  ordinal   Int
+  payload   Json
+  @@unique([sessionId, ordinal])
+}
+
+model KnowledgeDocument {
+  id           String   @id @default(cuid())
+  title        String   @db.VarChar(200)
+  content      String   @db.LongText
+  category     String   @db.VarChar(40)
+  tags         Json
+  source       String?  @db.VarChar(255)
+  sourceKey    String?  @unique @db.VarChar(100)
+  sourceHash   String?  @db.VarChar(64)
+  evidence     String   @db.VarChar(255)
+  favorite     Boolean  @default(false)
+  reviewedAt   DateTime?
+  version      Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  embeddingCopies KnowledgeEmbeddingCopy[]
+
+  @@index([category, updatedAt])
+}
+
+// Derived retrieval data. Original Markdown remains in KnowledgeDocument.
+model KnowledgeEmbeddingCopy {
+  id          String   @id @default(cuid())
+  documentId  String
+  document    KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  contentHash String   @db.VarChar(64)
+  title       String   @db.VarChar(200)
+  splitter    String   @db.VarChar(40)
+  createdAt   DateTime @default(now())
+  chunks      KnowledgeEmbeddingChunk[]
+  indexes     KnowledgeEmbeddingIndex[]
+
+  @@unique([documentId, contentHash, splitter])
+}
+
+model KnowledgeEmbeddingChunk {
+  id        String @id @default(cuid())
+  copyId    String
+  copy      KnowledgeEmbeddingCopy @relation(fields: [copyId], references: [id], onDelete: Cascade)
+  ordinal   Int
+  start     Int
+  end       Int
+  heading   String @db.Text
+  text      String @db.Text
+
+  @@unique([copyId, ordinal])
+}
+
+model KnowledgeEmbeddingIndex {
+  id          String @id @default(cuid())
+  copyId      String
+  copy        KnowledgeEmbeddingCopy @relation(fields: [copyId], references: [id], onDelete: Cascade)
+  profile     String @db.VarChar(64)
+  model       String @db.VarChar(200)
+  status      String @default("pending") @db.VarChar(20)
+  dimensions  Int?
+  // Ordered by chunk ordinal; published only when all batches have succeeded.
+  vectors     Json?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([copyId, profile])
+}
+
+model KnowledgeRetrievalRun {
+  id          String @id @default(cuid())
+  kind        String @db.VarChar(30)
+  status      String @db.VarChar(20)
+  model       String? @db.VarChar(200)
+  profile     String? @db.VarChar(64)
+  elapsedMs   Int
+  inputTokens Int?
+  estimatedCost Float?
+  currency    String? @db.VarChar(10)
+  details     Json
+  createdAt   DateTime @default(now())
+}
+
+// Content-addressed live-chat index for DB notes and allowlisted project files.
+model KnowledgeChatVector {
+  id          String @id @default(cuid())
+  profile     String @db.VarChar(64)
+  textHash    String @db.VarChar(64)
+  text        String @db.Text
+  vector      Json
+  createdAt   DateTime @default(now())
+
+  @@unique([profile, textHash])
+}
