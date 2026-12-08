@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { useBlocker, useSearchParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Check, Code2, Copy, Download, MessageSquare, Plus, RotateCcw, Square, ImagePlus, X } from 'lucide-react';
-import { ChatImage, prepareImage } from '../features/chat/images';
-import { readChatStream, type Retrieval } from '../features/chat/stream';
+import { ChatImage, prepareImage } from './images';
+import { readChatStream, type Retrieval } from './stream';
 import './chat.css';
 
 type Message = {
@@ -35,8 +34,15 @@ async function historyRequest(path: string, method = 'GET', body?: unknown) {
   return data;
 }
 
-export default function ChatPage() {
-  const [params, setParams] = useSearchParams();
+export default function ChatPanel({ initialSessionId, active, onBusyChange }: {
+  initialSessionId?: string; active: boolean; onBusyChange: (busy: boolean) => void;
+}) {
+  function rememberSession(id?: string) {
+    try {
+      if (id) sessionStorage.setItem('assistant-session', id);
+      else sessionStorage.removeItem('assistant-session');
+    } catch { /* Session metadata is optional; messages remain in MySQL. */ }
+  }
   const sessionRef = useRef<{ id: string; version: number } | null>(null);
   const [sessions, setSessions] = useState<Array<{ id: string; title: string }>>([]);
   const [loading, setLoading] = useState(true);
@@ -65,9 +71,16 @@ export default function ChatPage() {
   const mounted = useRef(true);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    (busy || !!saveError || !!input.trim() || images.length > 0 || preparing) && currentLocation.pathname !== nextLocation.pathname);
-  const leaving = blocker.state === 'blocked';
+  useEffect(() => { onBusyChange(busy); }, [busy, onBusyChange]);
+  useEffect(() => {
+    if (!active) return;
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      const el = inputRef.current;
+      if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 180)}px`; }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
 
   useEffect(() => {
     mounted.current = true;
@@ -86,7 +99,7 @@ export default function ChatPage() {
       sessionRef.current = { id: session.id, version: session.version };
       setMessages(session.messages.map((item: Message) => item.status === 'streaming'
         ? { ...item, status: 'stopped', error: undefined } : item));
-      setParams({ session: id }, { replace: true });
+      rememberSession(id);
       setSaveStatus('已从数据库恢复');
       setSaveError('');
       pendingSave.current = null;
@@ -100,7 +113,9 @@ export default function ChatPage() {
     void historyRequest('').then(list => {
       if (cancelled) return;
       setSessions(list);
-      const id = params.get('session') ?? list[0]?.id;
+      let remembered: string | null = null;
+      try { remembered = sessionStorage.getItem('assistant-session'); } catch { /* Optional metadata. */ }
+      const id = initialSessionId ?? (list.some((item: { id: string }) => item.id === remembered) ? remembered : null) ?? list[0]?.id;
       if (id) void loadSession(id);
       else { setLoading(false); setSaveStatus('新会话'); }
     }).catch(error => {
@@ -135,12 +150,11 @@ export default function ChatPage() {
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (confirmClear || leaving) dialogRef.current?.showModal();
+    if (confirmClear) dialogRef.current?.showModal();
     else dialogRef.current?.close();
-  }, [confirmClear, leaving]);
+  }, [confirmClear]);
   function dismissDialog() {
     setConfirmClear(false);
-    if (blocker.state === 'blocked') blocker.reset();
   }
 
   function bottom() {
@@ -230,7 +244,7 @@ export default function ChatPage() {
         sessionRef.current = { id, version: session.version };
         if (mounted.current) {
           setSessions(current => [{ id, title }, ...current]);
-          setParams({ session: id }, { replace: true });
+          rememberSession(id);
         }
       }
       await persist(finalAssistant);
@@ -302,7 +316,7 @@ export default function ChatPage() {
         const created = await historyRequest('', 'POST', { id, title });
         sessionRef.current = { id, version: created.version };
         setSessions(current => [{ id, title }, ...current]);
-        setParams({ session: id }, { replace: true });
+        rememberSession(id);
       }
       const session = sessionRef.current;
       const saved = await historyRequest(`/${session.id}`, 'PUT', { ...payload, version: session.version });
@@ -341,9 +355,9 @@ export default function ChatPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <main className="ai-page">
+    <section className="ai-page" aria-label="助手对话">
       <header className="ai-header">
-        <div><h1><MessageSquare size={22} /> AI 对话</h1><p>{saveStatus} · {knowledge ? '知识库已开启' : '知识库已关闭'}</p></div>
+        <p className="ai-save-status">{saveStatus} · {knowledge ? '知识库已开启' : '知识库已关闭'}</p>
         <div className="ai-tools">
           <button type="button" title="查看流事件" aria-label="查看流事件" aria-pressed={debug} onClick={() => setDebug(!debug)}><Code2 size={18} /></button>
           <button type="button" title="导出对话" aria-label="导出对话" disabled={!messages.length || busy} onClick={download}><Download size={18} /></button>
@@ -427,14 +441,13 @@ export default function ChatPage() {
         </div>
       </form>
       <dialog ref={dialogRef} className="ai-dialog" onCancel={dismissDialog}>
-        <h2>{leaving ? '离开当前对话？' : '开始新对话？'}</h2><p>已保存的消息可在历史会话中恢复。未发送的草稿会丢失；正在生成或保存失败的内容可能不完整。</p>
+        <h2>开始新对话？</h2><p>已保存的消息可在历史会话中恢复。未发送的草稿会丢失。</p>
         <div><button autoFocus onClick={dismissDialog}>取消</button><button onClick={() => {
-          if (blocker.state === 'blocked') { blocker.proceed(); return; }
           setMessages([]); setInput(''); setImages([]); setEvents([]); setNotice(''); setConfirmClear(false);
-          sessionRef.current = null; setParams({}, { replace: true }); setSaveStatus('新会话'); setLoadError('');
+          sessionRef.current = null; rememberSession(); setSaveStatus('新会话'); setLoadError('');
           requestAnimationFrame(() => inputRef.current?.focus());
-        }}>{leaving ? '离开' : '清空并开始'}</button></div>
+        }}>清空并开始</button></div>
       </dialog>
-    </main>
+    </section>
   );
 }

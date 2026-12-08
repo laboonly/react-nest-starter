@@ -54,9 +54,10 @@ curl -X POST http://localhost:3000/api/echo \
 新增接口时，可以为请求体定义一个 Zod schema，然后通过
 `@Body(new ZodValidationPipe(schema))` 校验和转换输入。
 
-## AI 流式聊天
+## AI 助手
 
-启动项目后打开 http://localhost:5173/chat，输入消息并点击“发送消息”。
+启动项目后打开 http://localhost:5173，点击任意页面右下角的 AI 助手按钮。
+助手以悬浮窗显示，支持收起、桌面放大与还原、手机全屏；站内切页不会清空草稿或中断生成。
 如果端口被占用，请使用 Vite 启动日志中的实际端口。
 先在 `apps/api/.env` 配置 `CHAT_BASE_URL`、`CHAT_MODEL`、`CHAT_API_KEY` 并重启 API（完整说明见项目说明页）。支持 Enter 发送、Shift+Enter 换行、输入法保护、停止、重试、重新生成、Markdown、复制与导出。流事件调试默认折叠，仅保留最近 100 条。
 
@@ -68,14 +69,14 @@ curl -X POST http://localhost:3000/api/echo \
 }
 ```
 
-服务端转发真实模型增量回复；客户端缓存跨网络分片的 SSE 事件，区分成功、停止和异常断流。聊天消息及图片通过 Prisma 保存到 MySQL，刷新恢复 URL 中的会话，无会话 ID 时恢复最近会话；新对话不会删除旧记录，可从历史会话切换。草稿尚未保存。聊天默认开启 RAG，检索数据库知识笔记与项目说明、开发计划；来源片段和版本随回答保存。运行本地 `BAAI/bge-large-zh-v1.5` 服务与 `pnpm knowledge:vector-index` 后使用混合检索，未就绪时明确回退关键词。可在输入区关闭知识库，使用方式与安装命令见项目说明与 `apps/embedding/README.md`。
+服务端转发真实模型增量回复；客户端缓存跨网络分片的 SSE 事件，区分成功、停止和异常断流。聊天消息及图片通过 Prisma 保存到 MySQL，sessionStorage 只保存当前标签页的会话 ID 和窗口开关，不存正文；刷新恢复当前或最近会话，新对话不会删除旧记录。草稿尚未持久化。聊天默认开启 RAG，检索数据库知识笔记与项目说明、开发计划；来源片段和版本随回答保存。运行本地 `BAAI/bge-large-zh-v1.5` 服务与 `pnpm knowledge:vector-index` 后使用混合检索，未就绪时明确回退关键词。可在输入区关闭知识库，使用方式与安装命令见项目说明与 `apps/embedding/README.md`。
 
 ## 前端路由
 
 使用 React Router 的浏览器历史路由：
 
 - `/`：实验项目列表。
-- `/chat`：Fetch + SSE 聊天 Demo。
+- `/chat`：兼容旧链接，跳转首页并打开 AI 助手；保留 `?session=...` 深链接的会话恢复。
 - `/applications`：简历投递管理，含搜索、状态筛选、编辑、跟进日期、归档恢复与 JSON 导出。
 - `/resume`：我的简历，来自 resume 工程 `chatgpt` 分支的简历页面，支持预览和打印；打印隐藏导航和操作栏，项目经验从新一页开始。
 - `/knowledge`：个人知识库，支持全文关键词搜索、分类筛选、收藏、Markdown 阅读与编辑、新建、回顾标记和 Markdown 导出。
@@ -85,8 +86,9 @@ curl -X POST http://localhost:3000/api/echo \
 `apps/web/src/main.tsx` 挂载 `RouterProvider`，
 `apps/web/src/router.tsx` 集中配置路由，
 `apps/web/src/App.tsx` 提供公共导航和 `Outlet`，
-页面组件放在 `apps/web/src/pages/`。离开聊天页会取消正在读取的响应流；
-再次进入时恢复已保存的会话；中断回复恢复为已停止，可重试。保存失败会明确提示，不冒充已保存。
+页面组件放在 `apps/web/src/pages/`，全站助手位于 `apps/web/src/features/chat/`。
+收起助手和切页只隐藏窗口，仍继续生成与保存；刷新或关闭标签页才会中断请求。
+中断回复恢复为已停止，可重试。保存失败会明确提示，不冒充已保存。
 
 生产部署时，需要让 Web 服务器将前端页面路径回退到 `index.html`，
 以支持直接访问或刷新 `/chat` 等地址；`/api` 仍转发给 NestJS，

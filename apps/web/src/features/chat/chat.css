@@ -1,13 +1,14 @@
-.ai-page { height: calc(100dvh - var(--site-header-height, 65px)); min-height: 420px; max-width: 1000px; margin: auto; padding: 0 24px 16px; display: flex; flex-direction: column; color: var(--foreground); }
+.ai-page { height: 100%; min-height: 0; min-width: 0; padding: 0 16px 16px; display: flex; flex-direction: column; color: var(--foreground); }
 .ai-page * { letter-spacing: 0; }
 .ai-history { flex-shrink: 0; width: 100%; min-width: 0; margin: 10px 0 0; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--foreground); }
 .ai-images { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .ai-images img { display: block; width: 100px; height: 80px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: white; }
 .ai-attachment { position: relative; }
 .ai-page .ai-attachment button { position: absolute; right: 0; top: 0; min-height: 24px; padding: 4px; background: var(--surface); }
-.ai-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.ai-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.ai-save-status { min-width: 0; overflow-wrap: anywhere; }
 .ai-header h1 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 21px; }
-.ai-header p { margin: 6px 0 0; color: var(--muted-foreground); font-size: 12px; }
+.ai-header p { margin: 0; color: var(--muted-foreground); font-size: 12px; }
 .ai-tools, .ai-actions { display: flex; gap: 6px; align-items: center; }
 .ai-page button { border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted-foreground); min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 9px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
 .ai-page button:hover:not(:disabled) { background: var(--muted); color: var(--foreground); }

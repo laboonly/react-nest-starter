@@ -1,0 +1,21 @@
+.assistant-launcher { position: fixed; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 201; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--primary); background: var(--primary); color: white; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 18px #0002; }
+.assistant-launcher:hover { background: var(--primary-hover); }
+.assistant-launcher[hidden], .assistant-window[hidden] { display: none; }
+.assistant-launcher:focus-visible, .assistant-window-header button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.assistant-busy { position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #f3ba47; border: 2px solid var(--surface); }
+.assistant-window { position: fixed; z-index: 200; right: 24px; bottom: 88px; width: min(480px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 112px)); display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: 0 12px 48px #0003; overflow: hidden; outline: none; color: var(--foreground); }
+.assistant-window.assistant-expanded { width: min(960px, calc(100vw - 48px)); height: calc(100dvh - 112px); }
+.assistant-window-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--muted); }
+.assistant-window-header h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0; letter-spacing: 0; }
+.assistant-window-header h2 svg { color: var(--primary); }
+.assistant-window-header > div { display: flex; gap: 4px; }
+.assistant-window-header button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--muted-foreground); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.assistant-window-header button:hover { background: var(--surface); color: var(--foreground); }
+.assistant-window-content { min-height: 0; min-width: 0; flex: 1; }
+.assistant-loading { padding: 20px; color: var(--muted-foreground); font-size: 14px; }
+@media (max-width: 600px) {
+  .assistant-launcher { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .assistant-window, .assistant-window.assistant-expanded { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  .assistant-window-header { padding-top: max(10px, env(safe-area-inset-top)); }
+}
+@media print { .assistant-launcher, .assistant-window { display: none !important; } }

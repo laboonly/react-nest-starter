@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from './App';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -11,7 +11,7 @@ export const router = createBrowserRouter([
     element: <App />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'chat', lazy: async () => ({ Component: (await import('./pages/ChatPage')).default }) },
+      { path: 'chat', element: <Navigate to="/" replace /> },
       { path: 'applications', element: <ApplicationsPage /> },
       { path: 'resume', element: <ResumePage /> },
       {

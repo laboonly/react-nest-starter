@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, BriefcaseBusiness, FileCode2, FileUser, MessagesSquare } from 'lucide-react';
+import { ArrowUpRight, BookOpen, BriefcaseBusiness, FileCode2, FileUser } from 'lucide-react';
 
 const projects = [
   { path: '/project', title: '项目说明', icon: FileCode2, color: 'blue', detail: '技术框架 · 目录与 API · 开发计划' },
   { path: '/knowledge', title: '个人知识库', icon: BookOpen, color: 'green', detail: '项目经验 · 技术复习 · Agent 学习' },
   { path: '/resume', title: '我的简历', icon: FileUser, color: 'rose', detail: '刘毅 · 高级前端工程师' },
   { path: '/applications', title: '简历投递管理', icon: BriefcaseBusiness, color: 'amber', detail: '公司信息 · 投递与跟进记录' },
-  { path: '/chat', title: 'AI 流式聊天 Demo', icon: MessagesSquare, color: 'cyan', detail: 'Fetch · SSE · NestJS' },
 ];
 
 export default function HomePage() {

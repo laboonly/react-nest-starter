@@ -1,10 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useLayoutEffect, useRef } from 'react';
-import { BookOpen, BriefcaseBusiness, FileCode2, FileUser, House, Library, MessagesSquare } from 'lucide-react';
+import { BookOpen, BriefcaseBusiness, FileCode2, FileUser, House, Library } from 'lucide-react';
+import FloatingAssistant from './features/chat/FloatingAssistant';
 
 const navigation = [
   { to: '/', label: '首页', icon: House },
-  { to: '/chat', label: '流式聊天', icon: MessagesSquare },
   { to: '/applications', label: '简历投递', icon: BriefcaseBusiness },
   { to: '/resume', label: '我的简历', icon: FileUser },
   { to: '/knowledge', label: '个人知识库', icon: BookOpen },
@@ -32,6 +32,7 @@ function App() {
 
   return (
     <>
+      <div id="site-content">
       <header className="site-header" ref={headerRef}>
         <nav className="site-nav" aria-label="主导航">
           <NavLink className="site-brand" to="/" end>
@@ -48,6 +49,8 @@ function App() {
         </nav>
       </header>
       <Outlet />
+      </div>
+      <FloatingAssistant />
     </>
   );
 }
