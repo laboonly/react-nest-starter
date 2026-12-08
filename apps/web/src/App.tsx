@@ -1,75 +1,54 @@
-import { useEffect, useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
+import { BookOpen, BriefcaseBusiness, FileCode2, FileUser, House, Library, MessagesSquare } from 'lucide-react';
 
-type HealthResponse = {
-  status: string;
-  timestamp: string;
-};
+const navigation = [
+  { to: '/', label: '首页', icon: House },
+  { to: '/chat', label: '流式聊天', icon: MessagesSquare },
+  { to: '/applications', label: '简历投递', icon: BriefcaseBusiness },
+  { to: '/resume', label: '我的简历', icon: FileUser },
+  { to: '/knowledge', label: '个人知识库', icon: BookOpen },
+  { to: '/project', label: '项目说明', icon: FileCode2 },
+];
 
 function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    fetch('/api/health')
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`API request failed: ${response.status}`);
-        }
-        return response.json() as Promise<HealthResponse>;
-      })
-      .then((data) => {
-        if (!cancelled) {
-          setHealth(data);
-        }
-      })
-      .catch((requestError: unknown) => {
-        if (!cancelled) {
-          setError(
-            requestError instanceof Error
-              ? requestError.message
-              : 'Unable to connect to API',
-          );
-        }
-      });
-
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const previous = root.style.getPropertyValue('--site-header-height');
+    const measure = () => root.style.setProperty('--site-header-height', `${header.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
     return () => {
-      cancelled = true;
+      observer.disconnect();
+      if (previous) root.style.setProperty('--site-header-height', previous);
+      else root.style.removeProperty('--site-header-height');
     };
   }, []);
 
   return (
-    <main className="page">
-      <section className="panel">
-        <p className="eyebrow">FULL-STACK STARTER</p>
-        <h1>React + NestJS</h1>
-        <p className="intro">
-          一个可以逐步扩展成真实产品的全栈起点。
-        </p>
-
-        <div className="status">
-          <span className={`dot ${health ? 'online' : error ? 'offline' : ''}`} />
-          <div>
-            <strong>API 状态</strong>
-            <p>
-              {health
-                ? `已连接，${new Date(health.timestamp).toLocaleString()}`
-                : error ?? '正在连接 NestJS...'}
-            </p>
+    <>
+      <header className="site-header" ref={headerRef}>
+        <nav className="site-nav" aria-label="主导航">
+          <NavLink className="site-brand" to="/" end>
+            <span className="site-brand-icon"><Library size={21} aria-hidden="true" /></span>
+            <span>知识库</span>
+          </NavLink>
+          <div className="site-links">
+            {navigation.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} end={to === '/'}>
+                <Icon size={16} aria-hidden="true" /><span>{label}</span>
+              </NavLink>
+            ))}
           </div>
-        </div>
-
-        <div className="stack">
-          <span>React</span>
-          <span>Vite</span>
-          <span>NestJS</span>
-          <span>Prisma</span>
-          <span>MySQL</span>
-          <span>Zod</span>
-        </div>
-      </section>
-    </main>
+        </nav>
+      </header>
+      <Outlet />
+    </>
   );
 }
 

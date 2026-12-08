@@ -6,12 +6,14 @@
     "dev": "concurrently \"pnpm --filter @starter/api dev\" \"pnpm --filter @starter/web dev\"",
     "dev:web": "pnpm --filter @starter/web dev",
     "dev:api": "pnpm --filter @starter/api dev",
-    "build": "pnpm --filter @starter/api build && pnpm --filter @starter/web build",
-    "typecheck": "pnpm --filter @starter/api typecheck && pnpm --filter @starter/web typecheck",
+    "build": "pnpm --filter @starter/api build && pnpm --filter @starter/web build && pnpm --filter @starter/mcp build",
+    "typecheck": "pnpm --filter @starter/api typecheck && pnpm --filter @starter/web typecheck && pnpm --filter @starter/mcp typecheck",
+    "mcp:build": "pnpm --filter @starter/mcp build",
+    "mcp:test": "pnpm --filter @starter/mcp test",
+    "mcp:verify": "pnpm --filter @starter/mcp verify",
     "prisma:generate": "pnpm --filter @starter/api prisma:generate",
-    "db:up": "docker compose up -d mysql",
-    "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @starter/api exec prisma migrate deploy",
+    "knowledge:import": "pnpm --filter @starter/api exec ts-node prisma/import-knowledge.ts",
     "knowledge:verify": "pnpm --filter @starter/api exec ts-node prisma/verify-knowledge.ts",
     "knowledge:prepare": "pnpm --filter @starter/api exec ts-node prisma/embedding-cli.ts prepare",
     "knowledge:embedding-status": "pnpm --filter @starter/api exec ts-node prisma/embedding-cli.ts status",
@@ -22,7 +24,9 @@
     "embedding:serve": "apps/embedding/.venv/bin/uvicorn server:app --app-dir apps/embedding --host 127.0.0.1 --port 8001",
     "knowledge:vector-index": "pnpm --filter @starter/api exec ts-node prisma/chat-vector-cli.ts",
     "knowledge:vector-test": "pnpm --filter @starter/api exec ts-node prisma/verify-chat-vector.ts",
-    "knowledge:vector-verify": "pnpm --filter @starter/api exec ts-node prisma/verify-bge-live.ts"
+    "knowledge:vector-verify": "pnpm --filter @starter/api exec ts-node prisma/verify-bge-live.ts",
+    "db:up": "docker compose up -d mysql",
+    "db:down": "docker compose down"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
