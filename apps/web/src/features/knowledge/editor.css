@@ -1,0 +1,50 @@
+.kb-reader-editable { padding: 0 24px 48px; }
+.kb-edit-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.kb-edit-main { min-width: 0; }
+.kb-edit-toolbar { position: sticky; top: var(--site-header-height, 65px); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--border); background: var(--surface, white); }
+.kb-page .ui-button { border: 1px solid transparent; border-radius: 5px; padding: 6px 8px; min-height: 34px; background: transparent; cursor: pointer; font: inherit; font-size: 13px; }
+.kb-page .ui-button:hover, .kb-page .ui-button[aria-pressed=true], .kb-page .ui-button[aria-selected=true] { background: var(--primary-soft); color: var(--primary); }
+.kb-page .ui-button:disabled { opacity: .45; cursor: default; }
+.kb-edit-toolbar select, .kb-block-tools select { max-width: 120px; padding: 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface, white); }
+.kb-save-status { font-size: 12px; color: var(--muted-foreground); margin-left: auto; }
+.kb-more { position: relative; }
+.kb-more summary { cursor: pointer; display: flex; padding: 8px; }
+.kb-more > div { position: absolute; right: 0; top: 100%; width: 180px; background: var(--surface, white); border: 1px solid var(--border); border-radius: 6px; padding: 8px; display: grid; z-index: 30; }
+.kb-title-input { display: block; width: 100%; margin: 26px 0 12px; padding: 0; border: 0; resize: none; background: transparent; color: var(--foreground); font-family: inherit; font-size: 26px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.kb-properties { font-size: 13px; color: var(--muted-foreground); margin-bottom: 24px; }
+.kb-properties summary { cursor: pointer; padding: 8px 0; }
+.kb-properties fieldset { border: 0; padding: 12px 0; display: grid; gap: 12px; min-width: 0; }
+.kb-properties label { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 10px; align-items: center; }
+.kb-properties input, .kb-properties select, .kb-link-editor input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+.kb-prose { outline: none; min-height: 500px; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; padding-bottom: 100px; }
+.kb-page .kb-prose:focus-visible { outline: none; }
+.kb-page .kb-list { grid-auto-rows: max-content; }
+.kb-page .kb-list .kb-item { height: auto; min-height: 106px; }
+.kb-prose p { margin: 12px 0; }
+.kb-prose h1 { font-size: 26px; }.kb-prose h2 { font-size: 22px; }.kb-prose h3 { font-size: 18px; }
+.kb-prose :is(h1,h2,h3) { margin: 28px 0 12px; line-height: 1.5; scroll-margin-top: 160px; }
+.kb-prose :is(ul,ol) { padding-left: 26px; }.kb-prose ul { list-style: disc; }.kb-prose ol { list-style: decimal; }
+.kb-prose ul[data-type=taskList] { list-style: none; padding-left: 0; }
+.kb-prose li[data-type=taskItem] { display: flex; gap: 10px; align-items: flex-start; }
+.kb-prose li[data-type=taskItem] > label { padding-top: 12px; }.kb-prose li[data-type=taskItem] > div { flex: 1; min-width: 0; }
+.kb-prose blockquote { margin: 18px 0; border-left: 3px solid var(--primary); padding: 0 16px; color: var(--muted-foreground); }
+.kb-prose pre { min-height: 0; white-space: pre; overflow: auto; background: #f2f5f6; color: #263735; padding: 16px; border-radius: 6px; font: 13px/1.7 monospace; }
+.kb-prose code { font-family: monospace; background: var(--muted); border-radius: 3px; padding: 2px 4px; }.kb-prose pre code { background: none; padding: 0; }
+.kb-prose .hljs-keyword, .kb-prose .hljs-selector-tag { color: #9c265f; }.kb-prose .hljs-string { color: #16734e; }.kb-prose .hljs-number { color: #976008; }.kb-prose .hljs-comment { color: #64706f; }
+.kb-prose a { color: var(--primary); text-decoration: underline; cursor: text; }
+.kb-prose em { font-style: italic; }
+.kb-prose .tableWrapper { overflow-x: auto; margin: 20px 0; }
+.kb-prose table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 360px; }
+.kb-prose :is(td,th) { position: relative; min-width: 100px; border: 1px solid var(--border); padding: 8px 12px; vertical-align: top; }
+.kb-prose th { background: var(--muted); }.kb-prose .selectedCell { background: var(--primary-soft); }
+.kb-prose hr { margin: 24px 0; border: 0; border-top: 1px solid var(--border); }
+.kb-bubble, .kb-link-editor, .kb-block-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px; background: var(--surface, white); border: 1px solid var(--border); border-radius: 6px; }
+.kb-link-editor { z-index: 40; width: min(330px, calc(100vw - 24px)); box-shadow: 0 8px 24px #0002; }
+.kb-link-editor input { flex: 1; min-width: 150px; }.kb-block-tools { margin: 8px 0; }
+.kb-slash { position: sticky; top: calc(var(--site-header-height,65px) + 64px); z-index: 25; display: grid; width: min(280px,100%); max-height: 280px; overflow: auto; padding: 6px; background: var(--surface, white); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px #0001; }
+.kb-slash .ui-button { justify-content: flex-start; }
+.kb-outline { display: none; min-width: 0; }.kb-outline.is-open { display: grid; position: sticky; top: 150px; align-self: start; grid-row: 1; }
+.kb-outline .ui-button { justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
+.kb-source, .kb-latest pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 450px; overflow: auto; min-height: 0; font-size: 13px; }
+@media(min-width: 1280px) { .kb-edit-layout { grid-template-columns: minmax(0,1fr) 150px; }.kb-outline, .kb-outline.is-open { display: flex; flex-direction: column; position: sticky; top: 150px; align-self: start; grid-row: auto; max-height: 65vh; overflow-y: auto; padding-top: 25px; } }
+@media(max-width: 720px) { .kb-reader-editable { padding: 0 12px 32px; }.kb-title-input { font-size: 24px; }.kb-properties label { grid-template-columns: 1fr; }.kb-edit-toolbar { gap: 2px; }.kb-prose { font-size: 16px; }.kb-page .ui-button { min-height: 40px; }.kb-bubble { max-width: 300px; } }

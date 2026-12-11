@@ -5,11 +5,13 @@ import {
 import { z } from 'zod';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { KnowledgeService } from './knowledge.service';
+import { editorContentSchema } from './editor-content';
 
 const text = z.string().trim();
 const fields = z.object({
   title: text.min(1).max(200),
-  content: z.string().min(1).max(500_000).refine(value => value.trim().length > 0),
+  content: z.string().max(500_000).optional(),
+  editorContent: editorContentSchema.optional(),
   category: z.enum(['项目经验', '技术知识', '面试复盘', '学习计划', '实战记录']),
   tags: z.array(text.min(1).max(30)).max(12),
   evidence: text.min(1).max(255),
@@ -19,13 +21,15 @@ const patch = fields.partial().extend({
   favorite: z.boolean().optional(),
   reviewed: z.boolean().optional(),
 }).strict();
+const createFields = fields.extend({ clientRequestId: z.string().uuid().optional() }).strict()
+  .refine(value => value.editorContent || value.content?.trim(), '正文不能为空');
 const query = z.object({
   q: text.max(200).optional(),
   category: text.max(40).optional(),
   favorite: z.enum(['true', 'false']).optional(),
   limit: z.coerce.number().int().min(1).max(20).optional(),
 }).strict();
-export type NewDocument = z.infer<typeof fields>;
+export type NewDocument = z.infer<typeof createFields>;
 export type DocumentPatch = z.infer<typeof patch>;
 export type DocumentQuery = z.infer<typeof query>;
 
@@ -56,7 +60,7 @@ export class KnowledgeController {
   }
 
   @Post()
-  create(@Body(new ZodValidationPipe(fields.strict())) input: NewDocument) {
+  create(@Body(new ZodValidationPipe(createFields)) input: NewDocument) {
     return this.knowledge.create(input);
   }
 

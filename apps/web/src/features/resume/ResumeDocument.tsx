@@ -47,7 +47,8 @@ export function ResumeDocument() {
           与复杂企业级应用。具备从需求拆解、技术选型、架构设计到上线交付的完整经验；作为
           Star 10K+ 开源项目主力参与者，具备 AI Coding 产品研发及 Codex、Cursor
           辅助开发经验，擅长 CodeMirror 编辑器、Canvas
-          渲染、性能优化及协同表格/插件类产品研发。
+          渲染、性能优化及协同表格/插件类产品研发。近期通过个人知识库项目实践
+          RAG、工具调用与 AI 全栈应用开发。
         </p>
       </section>
 
@@ -75,6 +76,14 @@ export function ResumeDocument() {
             <b>全栈交付：</b>
             基于 Taro、NestJS、Prisma、MySQL 与 Docker
             独立完成小程序、后端 API 及部署。
+          </div>
+          <div className="col-span-full">
+            <b>AI 应用实践：</b>
+            <SkillTag>RAG</SkillTag>
+            <SkillTag>Tool Calling</SkillTag>
+            <SkillTag>MCP</SkillTag>
+            在个人项目中实现 BGE 向量与关键词混合检索、只读工具循环、SSE
+            流式交互及本地 MCP 知识查询。
           </div>
           <div className="col-span-full">
             <b>AI 辅助开发：</b>
@@ -126,6 +135,33 @@ export function ResumeDocument() {
 
       <section className="projects-section">
         <SectionTitle>项目经验</SectionTitle>
+        <article className="project">
+          <div className="project-heading">
+            <div>
+              <h3>个人知识库与 AI 助手</h3>
+              <p>React · TypeScript · NestJS · Prisma · MySQL · BGE · MCP</p>
+            </div>
+            <span>个人项目 · 全栈实践</span>
+          </div>
+          <ul>
+            <li>
+              <strong>知识检索：</strong>
+              接入本地 bge-large-zh-v1.5，完成文档分块、向量缓存与增量索引；
+              通过 RRF 融合关键词与向量结果，向 DeepSeek 提供带来源的上下文，
+              索引缺失或服务不可用时回退关键词检索。
+            </li>
+            <li>
+              <strong>工具调用：</strong>
+              实现列文件、搜索代码、按行读取的只读工具循环，限制文件范围、读取量与调用次数；
+              排查并修复图片历史导致工具禁用的问题，另以本地 MCP 暴露知识查询能力。
+            </li>
+            <li>
+              <strong>交互与验证：</strong>
+              实现全站悬浮助手、流式回复、图片输入与多轮上下文；会话及引用快照入库，
+              通过版本校验处理保存冲突，使用 Playwright、数据库测试及真实模型调用验证关键链路。
+            </li>
+          </ul>
+        </article>
         <article className="project">
           <div className="project-heading">
             <div>

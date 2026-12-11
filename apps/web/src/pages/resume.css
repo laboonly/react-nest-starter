@@ -236,6 +236,11 @@
 }
 
 @media print {
+  html:has(.resume-page) {
+    page: resume;
+    background: white;
+  }
+
   body:has(.resume-page) {
     min-width: 0;
     background: white;
@@ -246,7 +251,7 @@
     display: none;
   }
 
-  .resume-page {
+  .page.resume-page {
     page: resume;
     min-height: 0;
     padding: 0;
@@ -270,7 +275,7 @@
   }
 
   .resume-document h3 {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .resume-document .resume-header {
@@ -278,7 +283,7 @@
   }
 
   .resume-document section:not(.projects-section) {
-    margin-top: 28px;
+    margin-top: 26px;
   }
 
   .resume-document section:not(.projects-section) .section-title {
@@ -286,11 +291,11 @@
   }
 
   .resume-document .skills-grid {
-    row-gap: 16px;
+    row-gap: 14px;
   }
 
   .resume-document .timeline {
-    gap: 24px;
+    gap: 22px;
   }
 
   .resume-document .experience {
@@ -298,7 +303,7 @@
   }
 
   .resume-document .project {
-    padding: 16px 0;
+    padding: 10px 0;
   }
 
   .resume-document .project-heading {
@@ -308,6 +313,8 @@
   .resume-document .projects-section {
     break-before: page;
     margin-top: 0;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
   .resume-document .section-title {

@@ -3,6 +3,8 @@
   "private": true,
   "packageManager": "pnpm@10.13.1",
   "scripts": {
+    "knowledge:editor-test": "pnpm --filter @starter/api exec ts-node prisma/verify-editor.ts",
+    "knowledge:editor-browser": "node scripts/verify-knowledge-editor.cjs",
     "chat:tools-test": "pnpm --filter @starter/api exec ts-node src/project-code-tools.test.ts",
     "dev": "concurrently \"pnpm --filter @starter/api dev\" \"pnpm --filter @starter/web dev\"",
     "dev:web": "pnpm --filter @starter/web dev",
@@ -30,6 +32,7 @@
     "db:down": "docker compose down"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "concurrently": "^9.1.2"
   }
 }

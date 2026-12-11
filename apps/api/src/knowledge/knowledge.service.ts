@@ -1,6 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { DocumentPatch, DocumentQuery, NewDocument } from './knowledge.controller';
+import { Prisma } from '@prisma/client';
+import { editorMarkdown, validateEditorContent } from './editor-content';
 
 @Injectable()
 export class KnowledgeService {
@@ -32,17 +34,31 @@ export class KnowledgeService {
     return document;
   }
 
-  create(input: NewDocument) {
-    return this.prisma.knowledgeDocument.create({ data: input });
+  async create(input: NewDocument) {
+    const { editorContent, clientRequestId, ...data } = input;
+    const converted = editorContent ? validateEditorContent(editorContent) : null;
+    const create = {
+      ...data, content: converted ? await editorMarkdown(converted.json) : data.content ?? '',
+      ...(converted && { editorContent: converted.json as Prisma.InputJsonValue }),
+    };
+    if (clientRequestId) return this.prisma.knowledgeDocument.upsert({
+      where: { sourceKey: `editor:${clientRequestId}` },
+      create: { ...create, sourceKey: `editor:${clientRequestId}` }, update: {},
+    });
+    return this.prisma.knowledgeDocument.create({ data: create });
   }
 
-  update(id: string, input: DocumentPatch) {
-    const { version, reviewed, ...data } = input;
+  async update(id: string, input: DocumentPatch) {
+    const { version, reviewed, editorContent, ...data } = input;
+    const converted = editorContent ? validateEditorContent(editorContent) : null;
+    const content = converted ? await editorMarkdown(converted.json) : undefined;
     return this.prisma.$transaction(async tx => {
       const changed = await tx.knowledgeDocument.updateMany({
         where: { id, version },
         data: {
           ...data, version: { increment: 1 },
+          ...(converted ? { content, editorContent: converted.json as Prisma.InputJsonValue }
+            : data.content !== undefined ? { editorContent: Prisma.DbNull } : {}),
           ...(reviewed !== undefined && { reviewedAt: reviewed ? new Date() : null }),
         },
       });

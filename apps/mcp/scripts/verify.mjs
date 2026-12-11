@@ -23,10 +23,11 @@ try {
   assert.equal((await client.listTools()).tools.length, 3);
   const categories = await call('list_knowledge_categories');
   assert.equal(categories.categories.length, 5);
-  const search = await call('search_knowledge', { query: 'CodeMirror', limit: 2 });
+  const search = await call('search_knowledge', { query: process.env.MCP_VERIFY_QUERY ?? 'CodeMirror', limit: 2 });
   assert.ok(search.documents.length > 0, '请先运行 pnpm knowledge:import 导入资料');
   assert.ok(search.documents.length <= 2);
   const found = search.documents[0];
+  if (process.env.MCP_VERIFY_DOCUMENT_ID) assert.equal(found.id, process.env.MCP_VERIFY_DOCUMENT_ID);
   let page = await call('get_knowledge_document', { id: found.id, maxChars: 100 });
   assert.equal(page.document.id, found.id);
   assert.equal(page.document.version, found.version);

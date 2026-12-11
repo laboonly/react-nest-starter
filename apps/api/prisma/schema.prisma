@@ -29,6 +29,7 @@ model KnowledgeDocument {
   id           String   @id @default(cuid())
   title        String   @db.VarChar(200)
   content      String   @db.LongText
+  editorContent Json?
   category     String   @db.VarChar(40)
   tags         Json
   source       String?  @db.VarChar(255)
